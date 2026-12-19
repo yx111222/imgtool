@@ -63,16 +63,12 @@ function init() {
   $("#clearBtn").addEventListener("click", clearAll);
   $("#downloadAllBtn").addEventListener("click", downloadAll);
 
-  $("#proBtn").addEventListener("click", openPro);
-  $("#proBtn2").addEventListener("click", openPro);
-  $("#payBtn").addEventListener("click", startPay);
+  ["#proBtn", "#proBtn3"].forEach((sel) => $(sel)?.addEventListener("click", openPro));
   $("#closeModal").addEventListener("click", () => {
-    stopPoll();
     $("#proModal").classList.add("hidden");
   });
   $("#proModal").addEventListener("click", (e) => {
     if (e.target.id === "proModal") {
-      stopPoll();
       $("#proModal").classList.add("hidden");
     }
   });
@@ -80,15 +76,6 @@ function init() {
   $("#codeInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") activate();
   });
-
-  const payImg = $("#payImg");
-  const payPh = $("#payPlaceholder");
-  payImg.addEventListener("load", () => (payPh.style.display = "none"));
-  payImg.addEventListener("error", () => (payPh.style.display = "grid"));
-  // 图片可能在本脚本执行前就已加载完成（缓存命中），此时 load 事件已错过
-  if (payImg.complete) {
-    payPh.style.display = payImg.naturalWidth > 0 ? "none" : "grid";
-  }
 
   applyProState();
 }
@@ -404,63 +391,6 @@ function deviceId() {
     localStorage.setItem("tz_device", d);
   }
   return d;
-}
-
-/* 在线支付 → 回调自动发码 → 轮询取码自动激活 */
-let pollTimer = null;
-
-function stopPoll() {
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = null;
-}
-
-async function startPay() {
-  const btn = $("#payBtn");
-  const msg = $("#modalMsg");
-  btn.disabled = true;
-  btn.textContent = "创建订单…";
-  msg.textContent = "";
-  msg.className = "modal-msg";
-  try {
-    const res = await fetch("/api/pay/create", { method: "POST" });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) {
-      msg.textContent = (data.error || "支付通道暂时不可用") + "，请扫码付款后联系客服获取激活码";
-      msg.className = "modal-msg err";
-      return;
-    }
-    window.open(data.url, "_blank");
-    msg.textContent = "已打开支付页，付款完成后本页会自动激活，请勿关闭…";
-    pollOrder(data.no);
-  } catch (_) {
-    msg.textContent = "网络异常，请稍后重试";
-    msg.className = "modal-msg err";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "微信支付 ¥9.9 · 自动激活";
-  }
-}
-
-function pollOrder(no) {
-  stopPoll();
-  const started = Date.now();
-  pollTimer = setInterval(async () => {
-    if (Date.now() - started > 5 * 60 * 1000) {
-      stopPoll();
-      return;
-    }
-    try {
-      const r = await fetch(`/api/pay/status?no=${encodeURIComponent(no)}`);
-      const d = await r.json();
-      if (d.state === "paid" && d.code) {
-        stopPoll();
-        $("#codeInput").value = d.code;
-        activate();
-      }
-    } catch (_) {
-      /* 网络抖动忽略，继续轮询 */
-    }
-  }, 3000);
 }
 
 init();

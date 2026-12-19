@@ -136,8 +136,8 @@
     </div>
     <div class="pro-right">
       <div class="price"><small>¥</small>9.9<span> / 永久</span></div>
-      <button class="btn btn-primary btn-lg" id="proBtn2">立即开通 Pro</button>
-      <p class="pro-tip">微信扫码付款后，输入激活码即可解锁</p>
+      <a class="btn btn-primary btn-lg" id="proBtn2" href="https://afdian.com/item/82770cd2fbb511f18e32525400c8052f" target="_blank" rel="noopener">立即开通 Pro</a>
+      <p class="pro-tip">已有激活码？<a href="#" id="proBtn3">点此激活</a></p>
     </div>
   </section>
 
@@ -168,7 +168,7 @@
     <details><summary>图片会上传到你们服务器吗？</summary><p>不会。压缩、转换、裁剪全部在你的浏览器本地完成，图片不离开你的设备。</p></details>
     <details><summary>免费版有什么限制？</summary><p>免费版单次最多处理 3 张，导出质量上限 0.8，且需逐张下载。开通 Pro 后无限制。</p></details>
     <details><summary>支持哪些图片格式？</summary><p>支持 JPG、PNG、WebP、GIF（取首帧）、BMP 等常见格式，输出支持 JPG、PNG、WebP。</p></details>
-    <details><summary>付款后多久能用？</summary><p>扫码付款后请输入我们发给你的激活码即可立即解锁。如未收到激活码，请通过页面下方联系方式联系我们。</p></details>
+    <details><summary>付款后多久能用？</summary><p>在爱发电商品页付款后，复制订单号到<a href="/claim">领码页</a>领取激活码，回到本页「立即开通 Pro」输入即可立即解锁。领取遇到问题可到爱发电私信联系我们。</p></details>
     <details><summary>压缩后画质会变差吗？</summary><p>质量 0.8 以上肉眼几乎无差异，同时体积可减少一半以上。需要极致画质可调至 0.95。</p></details>
   </section>
 </main>
@@ -181,16 +181,10 @@
 <div class="modal hidden" id="proModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <button class="modal-close" id="closeModal" aria-label="关闭">×</button>
-    <h3 id="modalTitle">开通 Pro 会员</h3>
-    <p class="modal-desc">微信扫码付款 <b>¥9.9</b>（永久），付款后自动发放激活码并解锁。</p>
-    <button class="btn btn-primary btn-block" id="payBtn">微信支付 ¥9.9 · 自动激活</button>
-    <p class="pay-or">— 或扫码付款后凭截图联系客服获取激活码 —</p>
-    <p class="modal-note">付款后可在微信「支付 → 账单详情」里点「联系收款方」，把付款截图发给我。</p>
-    <div class="pay-wrap">
-      <img id="payImg" src="./assets/pay-wechat.png" alt="微信收款码" />
-      <div class="pay-placeholder" id="payPlaceholder">微信收款码<br /><small>请把收款码保存为 assets/pay-wechat.png</small></div>
-    </div>
-    <p class="modal-step">① 扫码付款 → ② 发送付款截图 → ③ 输入激活码解锁</p>
+    <h3 id="modalTitle">开通 Pro 永久版</h3>
+    <p class="modal-desc">在爱发电购买 <b>¥9.9</b>（一次性，非订阅），付款后到领码页领取专属激活码，一码一用、绑定设备。</p>
+    <a class="btn btn-primary btn-block" id="buyBtn" href="https://afdian.com/item/82770cd2fbb511f18e32525400c8052f" target="_blank" rel="noopener">去爱发电购买 ¥9.9</a>
+    <p class="modal-step">① 爱发电付款 → ② <a href="/claim">打开领码页</a>输入订单号领取激活码 → ③ 粘贴到下方激活</p>
     <div class="code-row">
       <input type="text" id="codeInput" placeholder="输入激活码，如 TZ-A2B3-C4D5E6F7" autocomplete="off" />
       <button class="btn btn-primary" id="activateBtn">激活</button>

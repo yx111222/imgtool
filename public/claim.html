@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>领取激活码 · 图压压 Pro</title>
+<meta name="robots" content="noindex,follow" />
+<style>
+  :root { --blue:#4f46e5; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(160deg,#eef2ff 0%,#f8fafc 45%,#e0f2fe 100%);
+    color: var(--ink); padding:24px;
+  }
+  .card {
+    width:100%; max-width:460px; background:#fff; border-radius:18px; padding:28px 24px;
+    box-shadow:0 18px 50px rgba(31,36,48,.12);
+  }
+  h1 { font-size:20px; margin:0 0 8px; }
+  .sub { font-size:13px; line-height:1.7; color:var(--muted); margin:0 0 20px; }
+  .sub a { color:var(--blue); text-decoration:none; }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  input {
+    width:100%; padding:12px 14px; font-size:15px; border:1px solid var(--line);
+    border-radius:10px; outline:none; letter-spacing:.5px;
+  }
+  input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+  button {
+    width:100%; margin-top:14px; padding:13px; font-size:15px; font-weight:600; color:#fff;
+    background:var(--blue); border:0; border-radius:10px; cursor:pointer;
+  }
+  button:disabled { opacity:.6; cursor:default; }
+  .msg { margin:14px 0 0; font-size:13px; line-height:1.6; min-height:18px; }
+  .msg.err { color:#dc2626; }
+  .result { display:none; margin-top:18px; padding:16px; border:1px dashed #c7d2fe; background:#f5f7ff; border-radius:12px; text-align:center; }
+  .result.show { display:block; }
+  .code {
+    font-family: ui-monospace, Consolas, monospace; font-size:20px; font-weight:700;
+    letter-spacing:2px; color:var(--blue); margin:10px 0 4px; word-break:break-all;
+  }
+  .hint { font-size:12px; color:var(--muted); }
+  .foot { margin-top:18px; text-align:center; font-size:13px; }
+  .foot a { color:var(--blue); text-decoration:none; }
+  .copy { width:auto; margin:12px auto 0; padding:9px 18px; font-size:13px; display:inline-block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>领取 Pro 激活码</h1>
+  <p class="sub">
+    在爱发电购买「图压压 Pro 永久版」后，复制你的<strong>爱发电订单号</strong>填到下面，即可领取专属激活码。<br />
+    还没买？<a href="https://afdian.com/item/82770cd2fbb511f18e32525400c8052f" target="_blank" rel="noopener">去爱发电购买 ¥9.9</a>
+  </p>
+  <label for="no">爱发电订单号</label>
+  <input id="no" type="text" placeholder="例如 202612191234567890" autocomplete="off" />
+  <button id="getBtn">领取激活码</button>
+  <p class="msg" id="msg"></p>
+
+  <div class="result" id="result">
+    <div class="hint">你的激活码</div>
+    <div class="code" id="code"></div>
+    <button class="copy" id="copyBtn">复制激活码</button>
+    <p class="hint" style="margin-top:10px">复制后回到 <a href="/">图压压首页</a>，点「立即开通 Pro」输入激活码即可解锁。</p>
+  </div>
+
+  <p class="foot"><a href="/">← 返回图压压首页</a></p>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+if (qs.get("no")) $("#no").value = qs.get("no");
+
+async function claim() {
+  const no = $("#no").value.trim();
+  const msg = $("#msg");
+  const btn = $("#getBtn");
+  if (!no) {
+    msg.textContent = "请输入爱发电订单号";
+    msg.className = "msg err";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "查询中…";
+  msg.textContent = "";
+  msg.className = "msg";
+  try {
+    const res = await fetch("/api/claim", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ no })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      $("#code").textContent = data.code;
+      $("#result").classList.add("show");
+      msg.textContent = data.repeat ? "这个订单之前已经领过，下面是同一个激活码。" : "领取成功！";
+      msg.className = "msg";
+    } else {
+      msg.textContent = data.error || "领取失败，请稍后重试";
+      msg.className = "msg err";
+    }
+  } catch (e) {
+    msg.textContent = "网络异常，请稍后重试";
+    msg.className = "msg err";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "领取激活码";
+  }
+}
+
+$("#getBtn").addEventListener("click", claim);
+$("#no").addEventListener("keydown", (e) => { if (e.key === "Enter") claim(); });
+$("#copyBtn").addEventListener("click", async () => {
+  const t = $("#code").textContent;
+  try { await navigator.clipboard.writeText(t); $("#copyBtn").textContent = "已复制"; }
+  catch { $("#copyBtn").textContent = "请手动选择复制"; }
+  setTimeout(() => { $("#copyBtn").textContent = "复制激活码"; }, 1800);
+});
+</script>
+</body>
+</html>
